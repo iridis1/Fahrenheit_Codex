@@ -1,0 +1,15 @@
+meta {
+  name: Convert
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:3001/convert?kelvin=100
+  body: none
+  auth: inherit
+}
+
+params:query {
+  kelvin: 100
+}
