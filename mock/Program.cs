@@ -17,6 +17,14 @@ server
     .Given(Request.Create().WithPath("/convert").UsingGet())
     .RespondWith(Response.Create().WithCallback(ConvertTemperature));
 
+server
+    .Given(Request.Create().WithPath("/convert").WithParam("celsius", "666").UsingGet())
+    .RespondWith(Response.Create().WithDelay(TimeSpan.FromSeconds(5)).WithHeader("Content-Type", "application/json").WithStatusCode(503).WithBodyAsJson(new { error = "Service Unavailable" }));
+
+server
+    .Given(Request.Create().WithPath("/convert").UsingDelete())
+    .RespondWith(Response.Create().WithCallback(request => BadRequest("DELETE is niet toegestaan op dit endpoint.")));
+
 Console.WriteLine($"Fahrenheit mock draait op {server.Url}.");
 Console.WriteLine("Stop met Ctrl+C.");
 await Task.Delay(Timeout.InfiniteTimeSpan);
