@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using WireMock;
-using WireMock.Models;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -23,10 +22,11 @@ server
 
 server
     .Given(Request.Create().WithPath("/convert").UsingDelete())
-    .RespondWith(Response.Create().WithCallback(request => BadRequest("DELETE is niet toegestaan op dit endpoint.")));
+    .RespondWith(Response.Create().WithCallback(request => CreateBadRequestResponse("DELETE is niet toegestaan op dit endpoint.")));
 
 Console.WriteLine($"Fahrenheit mock draait op {server.Url}.");
 Console.WriteLine("Stop met Ctrl+C.");
+
 await Task.Delay(Timeout.InfiniteTimeSpan);
 
 static IResponseMessage ConvertTemperature(IRequestMessage request)
@@ -36,30 +36,30 @@ static IResponseMessage ConvertTemperature(IRequestMessage request)
 
     if (suppliedUnits.Length != 1)
     {
-        return BadRequest("Geef precies een temperatuur mee: kelvin, celsius of fahrenheit.");
+        return CreateBadRequestResponse("Geef precies een temperatuur mee: kelvin, celsius of fahrenheit.");
     }
 
     var unit = suppliedUnits[0];
     var rawValues = query[unit];
     if (rawValues.Count != 1)
     {
-        return BadRequest($"Gebruik maar een waarde voor {unit}.");
+        return CreateBadRequestResponse($"Gebruik maar een waarde voor {unit}.");
     }
 
     if (!double.TryParse(rawValues[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
         || !double.IsFinite(value))
     {
-        return BadRequest($"{unit} moet een geldig getal zijn.");
+        return CreateBadRequestResponse($"{unit} moet een geldig getal zijn.");
     }
 
     if (value < TemperatureData.AbsoluteZero[unit])
     {
-        return BadRequest($"{unit} mag niet lager zijn dan het absolute nulpunt.");
+        return CreateBadRequestResponse($"{unit} mag niet lager zijn dan het absolute nulpunt.");
     }
 
     if (value > 200000)
     {
-        return BadRequest("Temperature must not exceed 200000 degrees.");
+        return CreateBadRequestResponse("Temperature must not exceed 200000 degrees.");
     }
 
     var celsius = unit switch
@@ -69,7 +69,7 @@ static IResponseMessage ConvertTemperature(IRequestMessage request)
         _ => value
     };
 
-    var response = JsonResponse(200, new
+    var response = CreateJsonResponse(200, new
     {
         kelvin = Round(celsius + 273.15),
         celsius = Round(celsius),
@@ -106,9 +106,9 @@ static Dictionary<string, List<string>> ParseQuery(string url)
     return query;
 }
 
-static IResponseMessage BadRequest(string error) => JsonResponse(400, new { error });
+static IResponseMessage CreateBadRequestResponse(string error) => CreateJsonResponse(400, new { error });
 
-static IResponseMessage JsonResponse(int statusCode, object body) => new ResponseMessage
+static IResponseMessage CreateJsonResponse(int statusCode, object body) => new ResponseMessage
 {
     StatusCode = statusCode,
     Headers = new Dictionary<string, WireMockList<string>>
