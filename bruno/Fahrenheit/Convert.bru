@@ -1,0 +1,15 @@
+meta {
+  name: Convert
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:3001/conveert?celsius=661
+  body: none
+  auth: inherit
+}
+
+params:query {
+  celsius: 661
+}
