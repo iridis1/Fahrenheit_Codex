@@ -115,7 +115,6 @@ static IResponseMessage CreateJsonResponse(int statusCode, object body) => new R
     {
         ["Content-Type"] = new WireMockList<string> { "application/json; charset=utf-8" }
     },
-    BodyDestination = JsonSerializer.Serialize(body),
     BodyData = new WireMock.Util.BodyData
     {
         BodyAsJson = body,
