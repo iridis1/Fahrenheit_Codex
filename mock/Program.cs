@@ -24,6 +24,11 @@ server
     .Given(Request.Create().WithPath("/convert").UsingDelete())
     .RespondWith(Response.Create().WithCallback(request => CreateBadRequestResponse("DELETE is niet toegestaan op dit endpoint.")));
 
+server
+    .Given(Request.Create().WithPath("/oudemethode").UsingAnyMethod())
+    .RespondWith(Response.Create().WithNotFound().WithBody("Methode bestaat niet meer"));
+
+
 Console.WriteLine($"Fahrenheit mock draait op {server.Url}.");
 Console.WriteLine("Stop met Ctrl+C.");
 
@@ -31,7 +36,12 @@ await Task.Delay(Timeout.InfiniteTimeSpan);
 
 static IResponseMessage ConvertTemperature(IRequestMessage request)
 {
-    var query = ParseQuery(request.Url);
+    var query = request.Query;
+    if (query is null)
+    {
+        return CreateBadRequestResponse("Geef precies een temperatuur mee: kelvin, celsius of fahrenheit.");
+    }
+
     var suppliedUnits = TemperatureData.Units.Where(query.ContainsKey).ToArray();
 
     if (suppliedUnits.Length != 1)
@@ -40,8 +50,7 @@ static IResponseMessage ConvertTemperature(IRequestMessage request)
     }
 
     var unit = suppliedUnits[0];
-    var rawValues = query[unit];
-    if (rawValues.Count != 1)
+    if (!query.TryGetValue(unit, out var rawValues) || rawValues is null || rawValues.Count != 1)
     {
         return CreateBadRequestResponse($"Gebruik maar een waarde voor {unit}.");
     }
@@ -77,33 +86,6 @@ static IResponseMessage ConvertTemperature(IRequestMessage request)
     });
 
     return response;
-}
-
-static Dictionary<string, List<string>> ParseQuery(string url)
-{
-    var query = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-    var queryStart = url.IndexOf('?', StringComparison.Ordinal);
-    if (queryStart < 0)
-    {
-        return query;
-    }
-
-    foreach (var pair in url[(queryStart + 1)..].Split('&', StringSplitOptions.None))
-    {
-        var separator = pair.IndexOf('=');
-        var key = Uri.UnescapeDataString((separator < 0 ? pair : pair[..separator]).Replace('+', ' '));
-        var value = Uri.UnescapeDataString((separator < 0 ? string.Empty : pair[(separator + 1)..]).Replace('+', ' '));
-
-        if (!query.TryGetValue(key, out var values))
-        {
-            values = [];
-            query[key] = values;
-        }
-
-        values.Add(value);
-    }
-
-    return query;
 }
 
 static IResponseMessage CreateBadRequestResponse(string error) => CreateJsonResponse(400, new { error });
