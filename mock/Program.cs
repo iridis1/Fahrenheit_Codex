@@ -28,6 +28,17 @@ server
     .Given(Request.Create().WithPath("/oudemethode").UsingAnyMethod())
     .RespondWith(Response.Create().WithNotFound().WithBody("Methode bestaat niet meer"));
 
+server
+    .Given(Request.Create().WithPath("/oudemethode")).WithProbability(0.5)
+    .RespondWith(Response.Create().WithStatusCode(System.Net.HttpStatusCode.MovedPermanently).WithHeader("Location", "/convert"));
+
+server
+    .Given(Request.Create().WithPath("/malformed"))
+    .RespondWith(Response.Create().WithFault(FaultType.MALFORMED_RESPONSE_CHUNK).WithBody("Some random error"));
+
+server
+    .Given(Request.Create().WithPath("/magniet"))
+    .RespondWith(Response.Create().WithStatusCode(System.Net.HttpStatusCode.Unauthorized).WithBody("Je bent niet geautoriseerd om deze resource te benaderen."));
 
 Console.WriteLine($"Fahrenheit mock draait op {server.Url}.");
 Console.WriteLine("Stop met Ctrl+C.");
