@@ -6,6 +6,19 @@ Swagger/OpenAPI is provided by `Swashbuckle.AspNetCore`.
 
 ## Development
 
+Configure the OAuth2/OpenID Connect issuer and the audience accepted by this API before starting it:
+
+```powershell
+$env:OAuth2__Authority = "http://localhost:8080/realms/fahrenheit"
+$env:OAuth2__Audience = "fahrenheit-converter-api"
+```
+
+For local development, HTTPS is not required for the authority's metadata; outside
+Development, HTTPS remains required. Use an HTTPS authority in deployed environments.
+
+The API validates JWT Bearer access tokens issued by this authority. All endpoints on
+`TemperatureController`, including `/convert`, require a valid `Authorization: Bearer <token>` header.
+
 ```powershell
 dotnet run
 ```

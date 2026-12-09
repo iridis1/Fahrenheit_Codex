@@ -1,10 +1,12 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 
 namespace FahrenheitConverter.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("")]
 public sealed class TemperatureController : ControllerBase
 {

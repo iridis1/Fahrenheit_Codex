@@ -4,7 +4,10 @@
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "OAuth2__Authority": "http://localhost:8080/realms/fahrenheit",
+        "OAuth2__Audience": "fahrenheit-converter-api",
+        "PORT": "3000"
       },
       "applicationUrl": "https://localhost:57866;http://localhost:57867"
     }
