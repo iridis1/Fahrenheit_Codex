@@ -80,6 +80,7 @@ public sealed class TemperatureControllerTests
         var error = Assert.IsType<ErrorResponse>(result.Value);
 
         Assert.Equal("Value is too high.", error.Error);
+    
     }
 
     [Fact]
